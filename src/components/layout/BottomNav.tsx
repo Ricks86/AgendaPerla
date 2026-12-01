@@ -117,7 +117,7 @@ export function BottomNav() {
                   <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
                   <div>
                     <p className="font-semibold">Pedir a la IA</p>
-                    <p className="text-xs text-muted">Disponible en Sprint 6</p>
+                    <p className="text-xs text-muted">Crear evento desde texto natural</p>
                   </div>
                 </Link>
               </div>

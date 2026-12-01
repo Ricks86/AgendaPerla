@@ -183,6 +183,34 @@ export interface AvailabilityCrossResult {
   recommendations: AvailabilityRecommendation[];
 }
 
+export type AiParsedAction =
+  | "create_event"
+  | "create_reminder"
+  | "create_poll"
+  | "out_of_scope";
+
+export interface AiParsedPollOption {
+  proposedDate: string;
+  startTime: string;
+  endTime: string | null;
+}
+
+export interface AiParsedPayload {
+  action: AiParsedAction;
+  reason?: string;
+  title: string;
+  category: EventCategory;
+  visibility: EventVisibility;
+  eventDate: string;
+  startTime: string;
+  endTime: string | null;
+  location: string;
+  description: string;
+  reminderMinutesBefore: number | null;
+  invitedUserIds: string[];
+  pollOptions: AiParsedPollOption[];
+}
+
 export type ScheduleAccessLevel = "busy_only" | "full_detail";
 
 export interface SchedulePermission {
