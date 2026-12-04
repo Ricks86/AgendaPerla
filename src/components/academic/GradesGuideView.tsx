@@ -17,7 +17,10 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import type { Course, Evaluation } from "@/types";
-import { getCourseAcademicSummary } from "@/utils/gradeUtils";
+import {
+  getCourseAcademicSummary,
+  parseChileanGrade,
+} from "@/utils/gradeUtils";
 import { createClient } from "@/lib/supabase/client";
 
 interface GradesGuideViewProps {
@@ -86,15 +89,7 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
     const rawVal = editingGradeMap[evalItem.id];
     if (rawVal === undefined) return;
 
-    let nextGrade: number | null = null;
-    if (rawVal.trim() !== "") {
-      const parsed = parseFloat(rawVal.replace(",", "."));
-      if (!Number.isNaN(parsed)) {
-        nextGrade = Math.min(7.0, Math.max(1.0, Math.round(parsed * 10) / 10));
-      } else {
-        nextGrade = evalItem.grade;
-      }
-    }
+    const parsed = parseChileanGrade(rawVal);
 
     setEditingGradeMap((prev) => {
       const copy = { ...prev };
@@ -102,8 +97,9 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
       return copy;
     });
 
-    if (nextGrade === evalItem.grade) return;
+    if (!parsed.valid || parsed.value === evalItem.grade) return;
 
+    const nextGrade = parsed.value;
     onUpdateEvaluationLocal({ ...evalItem, grade: nextGrade });
     const supabase = createClient();
     await supabase
@@ -116,15 +112,18 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
   const handleCourseSpecialGradeBlur = async (
     course: Course,
     field: "examGrade" | "substitutiveGrade",
-    rawVal: string
+    inputEl: HTMLInputElement
   ) => {
-    let nextGrade: number | null = null;
-    if (rawVal.trim() !== "") {
-      const parsed = parseFloat(rawVal.replace(",", "."));
-      if (Number.isNaN(parsed)) return;
-      nextGrade = Math.min(7.0, Math.max(1.0, Math.round(parsed * 10) / 10));
+    const parsed = parseChileanGrade(inputEl.value);
+    if (!parsed.valid) {
+      const current =
+        field === "examGrade" ? course.examGrade : course.substitutiveGrade;
+      inputEl.value = current !== null ? current.toFixed(1) : "";
+      return;
     }
 
+    inputEl.value = parsed.formatted;
+    const nextGrade = parsed.value;
     const dbField =
       field === "examGrade" ? "exam_grade" : "substitutive_grade";
     onUpdateCourseLocal({ ...course, [field]: nextGrade });
@@ -477,7 +476,7 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
                               void handleCourseSpecialGradeBlur(
                                 course,
                                 "examGrade",
-                                e.target.value
+                                e.currentTarget
                               )
                             }
                             placeholder="Pendiente"
@@ -509,7 +508,7 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
                               void handleCourseSpecialGradeBlur(
                                 course,
                                 "substitutiveGrade",
-                                e.target.value
+                                e.currentTarget
                               )
                             }
                             placeholder="Pendiente"

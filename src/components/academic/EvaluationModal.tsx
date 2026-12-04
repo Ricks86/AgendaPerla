@@ -15,6 +15,7 @@ import type { Course, Evaluation } from "@/types";
 import { TimeInput24 } from "@/components/ui/TimeInput24";
 import { createClient } from "@/lib/supabase/client";
 import { mapDbToEvaluations } from "@/lib/academic";
+import { parseChileanGrade } from "@/utils/gradeUtils";
 
 interface EvaluationModalProps {
   isOpen: boolean;
@@ -75,10 +76,10 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
     () => editingEvaluation?.date || new Date().toISOString().split("T")[0]
   );
   const [time, setTime] = useState(editingEvaluation?.time || "08:30");
-  const [weight, setWeight] = useState<number>(initialWeight);
+  const [weightInput, setWeightInput] = useState<string>(String(initialWeight));
   const [grade, setGrade] = useState(
     editingEvaluation?.grade !== null && editingEvaluation?.grade !== undefined
-      ? String(editingEvaluation.grade)
+      ? editingEvaluation.grade.toFixed(1)
       : ""
   );
   const [notes, setNotes] = useState(editingEvaluation?.notes ?? "");
@@ -89,9 +90,16 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
   const existingWeight = evaluations
     .filter((e) => e.courseId === courseId && e.id !== editingEvaluation?.id)
     .reduce((sum, e) => sum + (e.weight || 0), 0);
-  const currentWeightNum = Number(weight) || 0;
+  const currentWeightNum = weightInput.trim() === "" ? 0 : Number(weightInput);
   const totalWeightForCourse = existingWeight + currentWeightNum;
   const selectedCourse = courses.find((c) => c.id === courseId);
+
+  const handleGradeBlur = () => {
+    const parsed = parseChileanGrade(grade);
+    if (parsed.valid) {
+      setGrade(parsed.formatted);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +117,7 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
       return;
     }
     if (
+      weightInput.trim() === "" ||
       Number.isNaN(currentWeightNum) ||
       currentWeightNum <= 0 ||
       currentWeightNum > 100
@@ -117,15 +126,12 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
       return;
     }
 
-    let parsedGrade: number | null = null;
-    if (grade.trim() !== "") {
-      parsedGrade = parseFloat(grade.replace(",", "."));
-      if (Number.isNaN(parsedGrade) || parsedGrade < 1.0 || parsedGrade > 7.0) {
-        setError("La nota debe estar en escala chilena (1.0 a 7.0).");
-        return;
-      }
-      parsedGrade = Math.round(parsedGrade * 10) / 10;
+    const parsedGradeRes = parseChileanGrade(grade);
+    if (!parsedGradeRes.valid) {
+      setError("La nota debe estar en escala chilena (1.0 a 7.0).");
+      return;
     }
+    const parsedGrade = parsedGradeRes.value;
 
     setSaving(true);
     setError(null);
@@ -348,13 +354,20 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
                   </label>
                   <input
                     id="eval-weight"
-                    type="number"
-                    min={1}
-                    max={100}
+                    type="text"
+                    inputMode="numeric"
                     required
-                    value={weight}
-                    onChange={(e) => setWeight(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border-subtle bg-subtle/50 px-3.5 py-2 font-mono text-sm tabular-nums text-primary focus:border-border-strong focus:outline-none"
+                    value={weightInput}
+                    onChange={(e) => {
+                      const digits = e.target.value
+                        .replace(/\D/g, "")
+                        .replace(/^0+(?=\d)/, "");
+                      if (digits === "" || Number(digits) <= 100) {
+                        setWeightInput(digits);
+                      }
+                    }}
+                    placeholder="25"
+                    className="w-full rounded-xl border border-border-subtle bg-subtle/50 px-3.5 py-2 font-mono text-sm tabular-nums text-primary placeholder:text-muted focus:border-border-strong focus:outline-none"
                   />
                   <p
                     className={`mt-1 text-[11px] ${
@@ -379,7 +392,8 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
                     inputMode="decimal"
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
-                    placeholder="Pendiente"
+                    onBlur={handleGradeBlur}
+                    placeholder="Ej. 63 → 6.3"
                     className="w-full rounded-xl border border-border-subtle bg-subtle/50 px-3.5 py-2 font-mono text-sm tabular-nums text-primary placeholder:text-muted focus:border-border-strong focus:outline-none"
                   />
                 </div>

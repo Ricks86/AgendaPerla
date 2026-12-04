@@ -1,5 +1,45 @@
 import type { Course, Evaluation } from "@/types";
 
+export interface ParsedChileanGrade {
+  valid: boolean;
+  value: number | null;
+  formatted: string;
+}
+
+/**
+ * Parsea una nota en escala chilena (1.0 - 7.0) con autocompletado inteligente:
+ * - "63" -> 6.3 ("6.3")
+ * - "5"  -> 5.0 ("5.0")
+ * - "5,2" o "5.2" -> 5.2 ("5.2")
+ * - "" -> null ("")
+ */
+export function parseChileanGrade(raw: string): ParsedChileanGrade {
+  const trimmed = raw.trim().replace(",", ".");
+  if (trimmed === "") {
+    return { valid: true, value: null, formatted: "" };
+  }
+
+  let num: number;
+  if (/^\d{2}$/.test(trimmed)) {
+    num = parseInt(trimmed, 10) / 10;
+  } else if (/^\d$/.test(trimmed)) {
+    num = parseInt(trimmed, 10);
+  } else {
+    num = parseFloat(trimmed);
+  }
+
+  if (Number.isNaN(num)) {
+    return { valid: false, value: null, formatted: raw };
+  }
+
+  const rounded = Math.round(num * 10) / 10;
+  if (rounded < 1.0 || rounded > 7.0) {
+    return { valid: false, value: null, formatted: raw };
+  }
+
+  return { valid: true, value: rounded, formatted: rounded.toFixed(1) };
+}
+
 export interface PresentationGradeResult {
   presentationGrade: number | null;
   evaluatedWeight: number;
