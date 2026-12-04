@@ -232,7 +232,9 @@ export const AvailabilityHeatmapPanel: React.FC<
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.04 }}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-border-subtle bg-subtle/40 p-4"
+                    className={`flex flex-col justify-between gap-3 rounded-2xl border border-border-subtle bg-subtle/40 p-4 ${
+                      index === 0 ? "border-beam-card" : ""
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">

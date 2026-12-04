@@ -22,6 +22,9 @@ import {
   parseChileanGrade,
 } from "@/utils/gradeUtils";
 import { createClient } from "@/lib/supabase/client";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { NumberTicker } from "@/components/ui/NumberTicker";
+import { toast } from "@/store/useToastStore";
 
 interface GradesGuideViewProps {
   userId: string;
@@ -52,6 +55,7 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
   const [showArchived, setShowArchived] = useState(false);
   const [editingGradeMap, setEditingGradeMap] = useState<Record<string, string>>({});
   const [expandedCourses, setExpandedCourses] = useState<Record<string, boolean>>({});
+  const [evalToDelete, setEvalToDelete] = useState<Evaluation | null>(null);
 
   const activeCourses = courses.filter((c) => !c.isFinished);
   const archivedCourses = courses.filter((c) => c.isFinished);
@@ -135,15 +139,18 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
       .eq("user_id", userId);
   };
 
-  const handleDeleteEval = async (ev: Evaluation) => {
-    if (!window.confirm(`¿Eliminar "${ev.title}"?`)) return;
-    onDeleteEvaluationLocal(ev.id);
+  const handleConfirmDeleteEval = async () => {
+    if (!evalToDelete) return;
+    const target = evalToDelete;
+    setEvalToDelete(null);
+    onDeleteEvaluationLocal(target.id);
     const supabase = createClient();
     await supabase
       .from("evaluations")
       .delete()
-      .eq("id", ev.id)
+      .eq("id", target.id)
       .eq("user_id", userId);
+    toast.info(`"${target.title}" eliminada.`);
   };
 
   if (courses.length === 0) {
@@ -300,15 +307,14 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
                       <span className="block text-[10px] font-semibold uppercase text-muted">
                         NP
                       </span>
-                      <span
-                        className={`font-mono text-sm font-bold tabular-nums ${
+                      <NumberTicker
+                        value={summary.presentationGrade}
+                        className={`text-sm font-bold ${
                           summary.presentationGrade >= 4.0
                             ? "text-emerald-500"
                             : "text-red-500"
                         }`}
-                      >
-                        {summary.presentationGrade.toFixed(1)}
-                      </span>
+                      />
                     </div>
                   )}
 
@@ -317,15 +323,14 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
                       <span className="block text-[10px] font-semibold uppercase text-accent">
                         Final
                       </span>
-                      <span
-                        className={`font-mono text-sm font-bold tabular-nums ${
+                      <NumberTicker
+                        value={summary.finalGrade}
+                        className={`text-sm font-bold ${
                           summary.finalGrade >= 4.0
                             ? "text-emerald-500"
                             : "text-red-500"
                         }`}
-                      >
-                        {summary.finalGrade.toFixed(1)}
-                      </span>
+                      />
                     </div>
                   )}
 
@@ -438,7 +443,7 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
 
                               <button
                                 type="button"
-                                onClick={() => void handleDeleteEval(ev)}
+                                onClick={() => setEvalToDelete(ev)}
                                 aria-label={`Eliminar ${ev.title}`}
                                 className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-500"
                               >
@@ -555,12 +560,41 @@ export const GradesGuideView: React.FC<GradesGuideViewProps> = ({
                       </div>
                     </div>
                   </div>
+                  {/* Barra de progreso evaluado */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] text-muted">
+                      <span>Progreso evaluado del ramo</span>
+                      <span className="font-mono font-semibold tabular-nums text-secondary">
+                        {Math.min(100, summary.evaluatedWeight)}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{
+                          width: `${Math.min(100, summary.evaluatedWeight)}%`,
+                        }}
+                        transition={{ duration: 0.45, ease: "easeOut" }}
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: course.color }}
+                      />
+                    </div>
+                  </div>
                 </motion.div>
               )}
             </section>
           );
         })}
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(evalToDelete)}
+        title="Eliminar evaluación"
+        description={`¿Eliminar "${evalToDelete?.title ?? ""}"? Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        onConfirm={() => void handleConfirmDeleteEval()}
+        onCancel={() => setEvalToDelete(null)}
+      />
     </div>
   );
 };

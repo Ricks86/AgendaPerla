@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { Course, Evaluation } from "@/types";
 import { TimeInput24 } from "@/components/ui/TimeInput24";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/store/useToastStore";
 import { createClient } from "@/lib/supabase/client";
 import { mapDbToEvaluations } from "@/lib/academic";
 import { parseChileanGrade } from "@/utils/gradeUtils";
@@ -85,6 +87,7 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
   const [notes, setNotes] = useState(editingEvaluation?.notes ?? "");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const existingWeight = evaluations
@@ -161,6 +164,7 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
           throw new Error(updErr?.message ?? "No se pudo actualizar la evaluación.");
         }
         onSaved(mapDbToEvaluations([data])[0], false);
+        toast.success("Evaluación actualizada.");
       } else {
         const { data, error: insErr } = await supabase
           .from("evaluations")
@@ -172,6 +176,7 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
           throw new Error(insErr?.message ?? "No se pudo crear la evaluación.");
         }
         onSaved(mapDbToEvaluations([data])[0], true);
+        toast.success("Evaluación creada.");
       }
 
       onClose();
@@ -184,15 +189,8 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
     }
   };
 
-  const handleDelete = async () => {
+  const handleConfirmDelete = async () => {
     if (!editingEvaluation) return;
-    if (
-      !window.confirm(
-        `¿Eliminar la evaluación "${editingEvaluation.title}"?`
-      )
-    ) {
-      return;
-    }
     setDeleting(true);
     try {
       const supabase = createClient();
@@ -203,8 +201,11 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
         .eq("user_id", userId);
       if (delErr) {
         setError(delErr.message);
+        toast.error("No se pudo eliminar la evaluación.");
         return;
       }
+      toast.info(`"${editingEvaluation.title}" eliminada.`);
+      setConfirmDeleteOpen(false);
       onDeleted?.(editingEvaluation.id);
       onClose();
     } finally {
@@ -421,7 +422,7 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
                   <button
                     type="button"
                     disabled={deleting || saving}
-                    onClick={handleDelete}
+                    onClick={() => setConfirmDeleteOpen(true)}
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/20 disabled:opacity-60"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -455,6 +456,16 @@ const EvaluationModalInner: React.FC<EvaluationModalProps> = ({
               </div>
             </form>
           </motion.div>
+
+          <ConfirmDialog
+            isOpen={confirmDeleteOpen}
+            title="Eliminar evaluación"
+            description={`¿Eliminar "${editingEvaluation?.title ?? ""}"? Esta acción no se puede deshacer.`}
+            confirmLabel="Eliminar"
+            loading={deleting}
+            onConfirm={() => void handleConfirmDelete()}
+            onCancel={() => setConfirmDeleteOpen(false)}
+          />
         </motion.div>
   );
 };

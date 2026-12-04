@@ -45,8 +45,8 @@ const themeInitScript = `
   try {
     var t = localStorage.getItem('agendaperla-theme') || 'pastel-green';
     var d = localStorage.getItem('agendaperla-dark') === 'true';
-    var fixedDark = ['cyberpunk','steampunk','tech-matrix','midnight-obsidian','sunset-synthwave'];
-    var fixedLight = ['minimalist-paper'];
+    var fixedDark = ['cyberpunk','steampunk','tech-matrix','midnight-obsidian','sunset-synthwave','crimson-velvet','oceanic-abyss','solar-amber'];
+    var fixedLight = ['minimalist-paper','nordic-frost','matcha-zen'];
     if (fixedDark.indexOf(t) !== -1) d = true;
     if (fixedLight.indexOf(t) !== -1) d = false;
     var root = document.documentElement;

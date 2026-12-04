@@ -30,6 +30,7 @@ import { THEME_CATALOG, getThemeMeta } from "@/utils/theme";
 import { useAppStore } from "@/store/useAppStore";
 import { createClient } from "@/lib/supabase/client";
 import { hashPin, isValidPinFormat } from "@/lib/pin";
+import { toast } from "@/store/useToastStore";
 import { ImportCalendarModal } from "@/components/academic/ImportCalendarModal";
 import { SchedulePrivacyCard } from "@/components/settings/SchedulePrivacyCard";
 
@@ -100,6 +101,7 @@ export function SettingsClient({
           is_dark_mode: nextDark,
         }));
         setThemeFeedback("Tema guardado en tu perfil");
+        toast.success(`Tema "${getThemeMeta(nextTheme).name}" guardado.`);
       }
     } finally {
       setSavingTheme(false);
@@ -144,6 +146,7 @@ export function SettingsClient({
           email_notifications: emailNotifications,
         }));
         setProfileFeedback("Datos actualizados.");
+        toast.success("Perfil actualizado.");
         router.refresh();
       } else {
         setProfileFeedback("No se pudo guardar los cambios.");
@@ -249,6 +252,7 @@ export function SettingsClient({
     try {
       await navigator.clipboard.writeText(generatedCode);
       setCopiedCode(true);
+      toast.success("Código copiado para Discord.");
       setTimeout(() => setCopiedCode(false), 2500);
     } catch {
       // Fallback silencioso
@@ -298,7 +302,7 @@ export function SettingsClient({
             </div>
             <div>
               <h2 className="text-base font-semibold text-primary">
-                Motor Multi-Tema (10 Temas)
+                Motor Multi-Tema (15 Temas)
               </h2>
               <p className="text-xs text-secondary">
                 Vista previa en vivo.{" "}

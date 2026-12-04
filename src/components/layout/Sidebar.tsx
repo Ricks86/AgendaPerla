@@ -103,14 +103,23 @@ export function Sidebar({ profile, onLockPin, onSignOut }: SidebarProps) {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               title={collapsed ? item.label : undefined}
-              className={`group flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
                 isActive
-                  ? "bg-accent text-accent-contrast shadow-sm"
+                  ? "text-accent-contrast"
                   : "text-secondary hover:bg-subtle hover:text-primary"
               } ${collapsed ? "justify-center px-0" : ""}`}
             >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-accent shadow-sm"
+                />
+              )}
+              <Icon className="relative z-10 h-5 w-5 shrink-0" aria-hidden="true" />
+              {!collapsed && (
+                <span className="relative z-10 truncate">{item.label}</span>
+              )}
             </Link>
           );
         })}

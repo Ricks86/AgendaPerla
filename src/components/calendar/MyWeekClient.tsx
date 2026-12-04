@@ -13,6 +13,7 @@ import type {
   GroupMember,
 } from "@/types";
 import { WeeklyGrid7Days } from "./WeeklyGrid7Days";
+import { MyWeekBentoSummary } from "./MyWeekBentoSummary";
 import { CourseModal } from "@/components/academic/CourseModal";
 import { EventModal } from "@/components/calendar/EventModal";
 import { createClient } from "@/lib/supabase/client";
@@ -128,6 +129,12 @@ export function MyWeekClient({
           </motion.button>
         </div>
       </div>
+
+      <MyWeekBentoSummary
+        courses={courses}
+        evaluations={evaluations}
+        events={events}
+      />
 
       <WeeklyGrid7Days
         courses={courses}

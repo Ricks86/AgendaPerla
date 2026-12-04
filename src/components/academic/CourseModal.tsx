@@ -21,6 +21,8 @@ import {
 import type { Course, CourseSession } from "@/types";
 import { DAYS_OF_WEEK } from "@/utils/timeUtils";
 import { TimeInput24 } from "@/components/ui/TimeInput24";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/store/useToastStore";
 import { createClient } from "@/lib/supabase/client";
 import {
   createCourseWithSessions,
@@ -102,6 +104,7 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
   );
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleAddSession = () => {
@@ -191,9 +194,11 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
           payload
         );
         onSaved(updated, false);
+        toast.success(`Ramo "${updated.name}" actualizado.`);
       } else {
         const created = await createCourseWithSessions(supabase, userId, payload);
         onSaved(created, true);
+        toast.success(`Ramo "${created.name}" creado.`);
       }
       onClose();
     } catch (err) {
@@ -205,15 +210,8 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
     }
   };
 
-  const handleDelete = async () => {
+  const handleConfirmDelete = async () => {
     if (!editingCourse) return;
-    if (
-      !window.confirm(
-        `¿Eliminar permanentemente "${editingCourse.name}" y todas sus evaluaciones?`
-      )
-    ) {
-      return;
-    }
     setDeleting(true);
     try {
       const supabase = createClient();
@@ -224,8 +222,11 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
         .eq("user_id", userId);
       if (delErr) {
         setError(delErr.message);
+        toast.error("No se pudo eliminar el ramo.");
         return;
       }
+      toast.info(`Ramo "${editingCourse.name}" eliminado.`);
+      setConfirmDeleteOpen(false);
       onDeleted?.(editingCourse.id);
       onClose();
     } finally {
@@ -566,7 +567,7 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
                   <button
                     type="button"
                     disabled={deleting || saving}
-                    onClick={handleDelete}
+                    onClick={() => setConfirmDeleteOpen(true)}
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/20 disabled:opacity-60"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -598,6 +599,16 @@ const CourseModalInner: React.FC<CourseModalProps> = ({
               </div>
             </form>
           </motion.div>
+
+          <ConfirmDialog
+            isOpen={confirmDeleteOpen}
+            title="Eliminar ramo"
+            description={`¿Eliminar permanentemente "${editingCourse?.name ?? ""}" y todas sus evaluaciones? Esta acción no se puede deshacer.`}
+            confirmLabel="Eliminar ramo"
+            loading={deleting}
+            onConfirm={() => void handleConfirmDelete()}
+            onCancel={() => setConfirmDeleteOpen(false)}
+          />
         </motion.div>
   );
 };

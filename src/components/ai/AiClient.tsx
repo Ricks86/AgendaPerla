@@ -111,7 +111,7 @@ export function AiClient({
       </div>
 
       {/* Formulario de entrada */}
-      <section className="theme-surface space-y-4 p-5 sm:p-6">
+      <section className="theme-surface border-beam-card space-y-4 p-5 sm:p-6">
         <form onSubmit={handleAnalyze} className="space-y-3">
           <div className="flex items-center justify-between">
             <label

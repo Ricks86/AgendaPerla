@@ -8,7 +8,12 @@ export type ThemeId =
   | "tech-matrix"
   | "midnight-obsidian"
   | "minimalist-paper"
-  | "sunset-synthwave";
+  | "sunset-synthwave"
+  | "nordic-frost"
+  | "matcha-zen"
+  | "crimson-velvet"
+  | "oceanic-abyss"
+  | "solar-amber";
 
 export type UserRole = "admin" | "member";
 

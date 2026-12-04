@@ -273,6 +273,101 @@
   --radius-card: 14px;
 }
 
+[data-theme="nordic-frost"] {
+  color-scheme: light;
+  --bg-canvas: #f4f8fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #e7f1f8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-primary: #0284c7;
+  --accent-secondary: #38bdf8;
+  --accent-contrast: #ffffff;
+  --border-subtle: #d8e6f2;
+  --border-strong: #0284c7;
+  --shadow-card: 0 4px 18px -4px rgba(2, 132, 199, 0.1), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --surface-blur: 0px;
+  --radius-card: 14px;
+}
+
+[data-theme="matcha-zen"] {
+  color-scheme: light;
+  --bg-canvas: #f6f5ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ebe9dc;
+  --text-primary: #1c2314;
+  --text-secondary: #4a543d;
+  --text-muted: #768067;
+  --accent-primary: #4d7c0f;
+  --accent-secondary: #b45309;
+  --accent-contrast: #ffffff;
+  --border-subtle: #dcd9c8;
+  --border-strong: #4d7c0f;
+  --shadow-card: 0 2px 12px -2px rgba(77, 124, 15, 0.09);
+  --surface-blur: 0px;
+  --radius-card: 14px;
+}
+
+[data-theme="crimson-velvet"] {
+  color-scheme: dark;
+  --bg-canvas: #0d080a;
+  --bg-surface: #181014;
+  --bg-elevated: #22161c;
+  --bg-subtle: rgba(244, 63, 94, 0.09);
+  --text-primary: #fff1f2;
+  --text-secondary: #e2b8c0;
+  --text-muted: #9e737d;
+  --accent-primary: #f43f5e;
+  --accent-secondary: #fb7185;
+  --accent-contrast: #ffffff;
+  --border-subtle: rgba(244, 63, 94, 0.22);
+  --border-strong: #f43f5e;
+  --shadow-card: 0 10px 28px -8px rgba(244, 63, 94, 0.18), 0 6px 20px rgba(0, 0, 0, 0.65);
+  --surface-blur: 0px;
+  --radius-card: 14px;
+}
+
+[data-theme="oceanic-abyss"] {
+  color-scheme: dark;
+  --bg-canvas: #040c12;
+  --bg-surface: rgba(10, 24, 36, 0.86);
+  --bg-elevated: rgba(14, 34, 50, 0.94);
+  --bg-subtle: rgba(45, 212, 191, 0.08);
+  --text-primary: #ecfeff;
+  --text-secondary: #a5d8e6;
+  --text-muted: #5d95a6;
+  --accent-primary: #2dd4bf;
+  --accent-secondary: #38bdf8;
+  --accent-contrast: #031f1b;
+  --border-subtle: rgba(45, 212, 191, 0.24);
+  --border-strong: #2dd4bf;
+  --shadow-card: 0 0 24px -6px rgba(45, 212, 191, 0.2), 0 8px 24px rgba(0, 0, 0, 0.6);
+  --surface-blur: 12px;
+  --radius-card: 14px;
+}
+
+[data-theme="solar-amber"] {
+  color-scheme: dark;
+  --bg-canvas: #120f0c;
+  --bg-surface: #1c1713;
+  --bg-elevated: #261f19;
+  --bg-subtle: rgba(249, 115, 22, 0.09);
+  --text-primary: #fffbeb;
+  --text-secondary: #e2cfa9;
+  --text-muted: #9e8a66;
+  --accent-primary: #f97316;
+  --accent-secondary: #facc15;
+  --accent-contrast: #1a0b02;
+  --border-subtle: rgba(249, 115, 22, 0.24);
+  --border-strong: #f97316;
+  --shadow-card: 0 10px 26px -8px rgba(249, 115, 22, 0.2), 0 6px 18px rgba(0, 0, 0, 0.6);
+  --surface-blur: 0px;
+  --radius-card: 12px;
+}
+
 @theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
@@ -332,4 +427,46 @@ body {
 
 [data-theme="tech-matrix"] .font-time {
   font-family: var(--font-mono);
+}
+
+/* --- Efectos UI profesionales (Spotlight & Border Beam sutil) --- */
+.border-beam-card {
+  position: relative;
+}
+
+.border-beam-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    var(--accent-primary) 50%,
+    var(--accent-secondary) 65%,
+    transparent 85%
+  );
+  background-size: 220% 220%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: borderBeamSweep 6s linear infinite;
+}
+
+@keyframes borderBeamSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam-card::before {
+    animation: none !important;
+  }
 }

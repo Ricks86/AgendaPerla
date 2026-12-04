@@ -140,12 +140,19 @@ export function BottomNav() {
                 key={tab.href}
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
                   active ? "text-accent" : "text-muted hover:text-primary"
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
                 <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="bottomnav-active-dot"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute top-1 h-1 w-4 rounded-full bg-accent"
+                  />
+                )}
               </Link>
             );
           })}
@@ -174,12 +181,19 @@ export function BottomNav() {
                 key={tab.href}
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
                   active ? "text-accent" : "text-muted hover:text-primary"
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
                 <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="bottomnav-active-dot"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute top-1 h-1 w-4 rounded-full bg-accent"
+                  />
+                )}
               </Link>
             );
           })}

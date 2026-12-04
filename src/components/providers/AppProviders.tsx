@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { useAppStore } from "@/store/useAppStore";
 import { getStoredTheme } from "@/utils/theme";
+import { Toaster } from "@/components/ui/Toaster";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const setTheme = useAppStore((s) => s.setTheme);
@@ -20,5 +21,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <MotionConfig reducedMotion="user">
+      {children}
+      <Toaster />
+    </MotionConfig>
+  );
 }

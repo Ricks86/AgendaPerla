@@ -203,66 +203,64 @@ export const GroupClient: React.FC<GroupClientProps> = ({
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs con indicador deslizante */}
       <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border-subtle bg-surface p-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("events")}
-          className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-            activeTab === "events"
-              ? "bg-accent text-accent-contrast shadow-xs"
-              : "text-secondary hover:text-primary"
-          }`}
-        >
-          <CalendarDays className="h-4 w-4" aria-hidden="true" />
-          <span>
-            Juntadas y Votaciones ({activePolls.length + confirmedGroupEvents.length})
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("cross")}
-          className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-            activeTab === "cross"
-              ? "bg-accent text-accent-contrast shadow-xs"
-              : "text-secondary hover:text-primary"
-          }`}
-        >
-          <BarChart3 className="h-4 w-4" aria-hidden="true" />
-          <span>Disponibilidad Grupal</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("availability")}
-          className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-            activeTab === "availability"
-              ? "bg-accent text-accent-contrast shadow-xs"
-              : "text-secondary hover:text-primary"
-          }`}
-        >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>Mi Disponibilidad</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("schedules");
-            if (selectedFriendId && loadedFriendId !== selectedFriendId) {
-              void handleSelectFriend(selectedFriendId);
-            }
-          }}
-          className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-            activeTab === "schedules"
-              ? "bg-accent text-accent-contrast shadow-xs"
-              : "text-secondary hover:text-primary"
-          }`}
-        >
-          <Users className="h-4 w-4" aria-hidden="true" />
-          <span>Horarios ({sharedFriends.length})</span>
-        </button>
+        {[
+          {
+            id: "events" as const,
+            label: `Juntadas y Votaciones (${activePolls.length + confirmedGroupEvents.length})`,
+            icon: CalendarDays,
+          },
+          {
+            id: "cross" as const,
+            label: "Disponibilidad Grupal",
+            icon: BarChart3,
+          },
+          {
+            id: "availability" as const,
+            label: "Mi Disponibilidad",
+            icon: Sparkles,
+          },
+          {
+            id: "schedules" as const,
+            label: `Horarios (${sharedFriends.length})`,
+            icon: Users,
+          },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (
+                  tab.id === "schedules" &&
+                  selectedFriendId &&
+                  loadedFriendId !== selectedFriendId
+                ) {
+                  void handleSelectFriend(selectedFriendId);
+                }
+              }}
+              className={`relative inline-flex min-h-[38px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                isActive
+                  ? "text-accent-contrast"
+                  : "text-secondary hover:text-primary"
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="group-tab-active"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                />
+              )}
+              <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Juntadas y Votaciones */}

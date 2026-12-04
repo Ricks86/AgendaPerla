@@ -26,6 +26,8 @@ import type {
   GroupMember,
 } from "@/types";
 import { TimeInput24 } from "@/components/ui/TimeInput24";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/store/useToastStore";
 import { createClient } from "@/lib/supabase/client";
 import { saveEventWithParticipants } from "@/lib/events";
 
@@ -149,6 +151,7 @@ const EventModalInner: React.FC<EventModalProps> = ({
 
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const otherMembers = members.filter((m) => m.id !== userId);
@@ -208,6 +211,11 @@ const EventModalInner: React.FC<EventModalProps> = ({
         editingEvent?.id
       );
       onSaved();
+      toast.success(
+        editingEvent
+          ? `Evento "${trimmedTitle}" actualizado.`
+          : `Evento "${trimmedTitle}" creado.`
+      );
       onClose();
     } catch (err) {
       setError(
@@ -218,10 +226,8 @@ const EventModalInner: React.FC<EventModalProps> = ({
     }
   };
 
-  const handleDelete = async () => {
+  const handleConfirmDelete = async () => {
     if (!editingEvent || !isOwner) return;
-    if (!window.confirm(`¿Eliminar "${editingEvent.title}"?`)) return;
-
     setDeleting(true);
     try {
       const supabase = createClient();
@@ -232,8 +238,11 @@ const EventModalInner: React.FC<EventModalProps> = ({
         .eq("creator_id", userId);
       if (delErr) {
         setError(delErr.message);
+        toast.error("No se pudo eliminar el evento.");
         return;
       }
+      toast.info(`"${editingEvent.title}" eliminado.`);
+      setConfirmDeleteOpen(false);
       onSaved();
       onClose();
     } finally {
@@ -559,7 +568,7 @@ const EventModalInner: React.FC<EventModalProps> = ({
               <button
                 type="button"
                 disabled={deleting || saving}
-                onClick={() => void handleDelete()}
+                onClick={() => setConfirmDeleteOpen(true)}
                 className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/20"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -595,6 +604,16 @@ const EventModalInner: React.FC<EventModalProps> = ({
           </div>
         </form>
       </motion.div>
+
+      <ConfirmDialog
+        isOpen={confirmDeleteOpen}
+        title="Eliminar evento"
+        description={`¿Eliminar "${editingEvent?.title ?? ""}"? Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar evento"
+        loading={deleting}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </motion.div>
   );
 };
